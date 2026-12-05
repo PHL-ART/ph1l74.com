@@ -1,0 +1,197 @@
+.preview {
+  --foreground: #f3f0ef;
+  --muted: #d3ced2;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr;
+  align-items: center;
+  min-height: 100svh;
+  padding-block: 4.5rem;
+  overflow: clip;
+  color: var(--foreground);
+  background:
+    radial-gradient(ellipse 96% 30% at 39% -14%, #171419 65%, #8054b0 78%, #89cee1 86%, #a34a55 92%, transparent 100%),
+    radial-gradient(ellipse 100% 32% at 62% 116%, #171419 65%, #745aa4 78%, #83b9cc 86%, #a34a55 92%, transparent 100%),
+    #171419;
+  font-family: var(--font-space-grotesk), sans-serif;
+}
+
+.header,
+.footer {
+  position: absolute;
+  z-index: 1;
+  color: var(--foreground);
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-shadow: 0 1px 3px #171419, 0 0 10px #171419;
+}
+
+.header {
+  top: clamp(0.75rem, 3vw, 2rem);
+  inset-inline: clamp(0.75rem, 3vw, 2.5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  pointer-events: none;
+}
+
+.name {
+  grid-column: 2;
+  font-size: clamp(0.8125rem, 1.25vw, 1rem);
+  white-space: nowrap;
+}
+
+.languages,
+.credit {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.languages {
+  grid-column: 3;
+  justify-self: end;
+  min-height: 2.75rem;
+  gap: clamp(0.35rem, 1.1vw, 0.85rem);
+  padding-inline: 0.3rem;
+  opacity: 0.72;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity 240ms ease;
+}
+
+.languages > span {
+  position: relative;
+}
+
+.languages > span:not([data-active='true']) {
+  opacity: 0.7;
+}
+
+.languages .underline {
+  bottom: -0.3em;
+  height: 1px;
+}
+
+.footer {
+  bottom: clamp(1.25rem, 3vw, 2.5rem);
+  inset-inline: 1rem;
+  display: flex;
+  justify-content: center;
+}
+
+.credit {
+  min-height: 2.75rem;
+  padding-inline: 0.25rem;
+  opacity: 0.67;
+  transition: opacity 240ms ease;
+  white-space: nowrap;
+}
+
+.languages:is(:hover, :focus-visible),
+.credit:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
+.credit img {
+  filter: drop-shadow(0 1px 2px #171419);
+}
+
+.sections {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-inline: clamp(1rem, 4vw, 4rem);
+}
+
+.section {
+  display: grid;
+  justify-items: center;
+  grid-template-rows: 1fr 4.5em;
+  align-items: start;
+  row-gap: 1.15rem;
+  min-height: clamp(6rem, 16vh, 12rem);
+  padding: clamp(0.5rem, 2vh, 1.75rem) 0.5rem 0.5rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: center;
+}
+
+.section:focus-visible,
+.languages:focus-visible,
+.credit:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: -2px;
+}
+
+.title {
+  position: relative;
+  align-self: end;
+  font-weight: 700;
+  font-size: clamp(2rem, 5.2vw, 7rem);
+  line-height: 0.95;
+  letter-spacing: -0.07em;
+}
+
+.underline {
+  position: absolute;
+  inset: auto 0 -0.19em;
+  height: 2px;
+  background: currentColor;
+  pointer-events: none;
+}
+
+.description {
+  max-width: 25ch;
+  color: var(--muted);
+  font-size: clamp(0.75rem, 1.1vw, 1rem);
+  line-height: 1.4;
+  display: block;
+  opacity: 0;
+  transform: translateY(0.35em);
+  transition: opacity 240ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.section[data-preview-active='true'] .description {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 700px) {
+  .sections {
+    grid-template-columns: 1fr;
+    justify-self: center;
+    width: min(calc(100% - 2rem), 25rem);
+    margin-inline: 0;
+  }
+
+  .section {
+    min-height: clamp(3.75rem, 11svh, 6rem);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: auto;
+    align-items: center;
+    justify-items: start;
+    gap: 0.75rem;
+    padding: 0.25rem 0.75rem;
+    text-align: start;
+  }
+
+  .title {
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .languages,
+  .credit,
+  .description {
+    transform: none;
+    transition: none;
+  }
+}
