@@ -108,11 +108,13 @@
 }
 
 .section {
+  --title-size: clamp(2rem, 5.2vw, 7rem);
+  --underline-offset: calc(var(--title-size) * 0.19);
   display: grid;
   justify-items: center;
   grid-template-rows: 1fr 4.5em;
   align-items: start;
-  row-gap: 1.15rem;
+  row-gap: calc(var(--underline-offset) + 0.875rem);
   min-height: clamp(6rem, 16vh, 12rem);
   padding: clamp(0.5rem, 2vh, 1.75rem) 0.5rem 0.5rem;
   border: 0;
@@ -134,17 +136,21 @@
   position: relative;
   align-self: end;
   font-weight: 700;
-  font-size: clamp(2rem, 5.2vw, 7rem);
+  font-size: var(--title-size);
   line-height: 0.95;
   letter-spacing: -0.07em;
 }
 
 .underline {
   position: absolute;
-  inset: auto 0 -0.19em;
+  inset: auto 0;
   height: 2px;
   background: currentColor;
   pointer-events: none;
+}
+
+.title .underline {
+  bottom: calc(0px - var(--underline-offset));
 }
 
 .description {
