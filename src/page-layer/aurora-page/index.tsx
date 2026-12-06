@@ -6,7 +6,7 @@ import { LayoutGroup, MotionConfig, motion } from 'motion/react';
 import { useState } from 'react';
 import phlArtLogo from '@/assets/phl-art-logo.svg';
 import type { AuroraState } from '@/widgets/aurora-canvas/presets';
-import styles from './preview.module.css';
+import styles from './aurora.module.css';
 
 const AuroraCanvas = dynamic(() => import('@/widgets/aurora-canvas'), { ssr: false });
 const underlineTransition = { duration: 0.32, ease: [0.22, 1, 0.36, 1] as const };
@@ -17,17 +17,17 @@ const SECTIONS = [
   { id: 'music', title: 'MUSIC', url: 'https://filatique.ru', ru: 'FILATIQUE: релизы и треки.', en: 'FILATIQUE: releases and tracks.' },
 ] as const;
 
-type PreviewSection = (typeof SECTIONS)[number]['id'];
+type AuroraSection = (typeof SECTIONS)[number]['id'];
 
-export function AuroraPreview({ locale }: { locale: string }) {
-  const [hovered, setHovered] = useState<PreviewSection | null>(null);
-  const [focused, setFocused] = useState<PreviewSection | null>(null);
+export function AuroraPage({ locale }: { locale: string }) {
+  const [hovered, setHovered] = useState<AuroraSection | null>(null);
+  const [focused, setFocused] = useState<AuroraSection | null>(null);
   const [lang, setLang] = useState<'ru' | 'en'>(locale === 'ru' ? 'ru' : 'en');
   const state: AuroraState = hovered ?? focused ?? 'idle';
 
   return (
     <main
-      className={styles.preview}
+      className={styles.portal}
       lang={lang}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {

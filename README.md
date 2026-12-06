@@ -1,13 +1,13 @@
 # ph1l74.com
 
-Персональный сайт Филата Астахова и точка входа в его проекты. Главная страница работает на русском (`/`) и английском (`/en`). В репозитории есть отдельный предпросмотр редизайна Aurora.
+Персональный сайт Филата Астахова и точка входа в его проекты. Главная Aurora работает на русском (`/`) и английском (`/en`).
 
-| Раздел | Сайт | Где доступен |
-|---|---|---|
-| ART | [art.ph1l74.com](https://art.ph1l74.com) | Главная и Aurora |
-| DEV | [dev.ph1l74.com](https://dev.ph1l74.com) | Главная и Aurora |
-| PHOTO | [photo.ph1l74.com](https://photo.ph1l74.com) | Aurora |
-| MUSIC | [filatique.ru](https://filatique.ru) | Главная и Aurora |
+| Раздел | Сайт |
+|---|---|
+| ART | [art.ph1l74.com](https://art.ph1l74.com) |
+| DEV | [dev.ph1l74.com](https://dev.ph1l74.com) |
+| PHOTO | [photo.ph1l74.com](https://photo.ph1l74.com) |
+| MUSIC | [filatique.ru](https://filatique.ru) |
 
 ## Локальный запуск
 
@@ -24,7 +24,7 @@ npm run dev -- --hostname localhost
 |---|---|
 | [localhost:3000](http://localhost:3000/) | Главная, RU по умолчанию |
 | [localhost:3000/en](http://localhost:3000/en) | Английская главная |
-| [localhost:3000/en/aurora-preview](http://localhost:3000/en/aurora-preview) | Aurora, переключение EN / RU в шапке |
+| [localhost:3000/en/aurora-preview](http://localhost:3000/en/aurora-preview) | Отдельный адрес Aurora для разработки |
 | [localhost:3000/api/health](http://localhost:3000/api/health) | Проверка состояния приложения |
 
 `npm run build` создаёт production-сборку. `npm run lint` запускает ESLint. Для локальной проверки сайта в Docker используйте `npm run docker:local` и `npm run docker:local:down` для остановки.
@@ -42,15 +42,14 @@ npm run dev -- --hostname localhost
 
 ## Aurora и Open Graph
 
-Aurora доступна в режиме разработки. Наведение или фокус с клавиатуры меняет цвет и форму общей волны и показывает описание раздела. Клик, тап или Enter сразу открывает соответствующий сайт. Рендерер рисует один WebGL Canvas с процедурным зерном, адаптирует разрешение под нагрузку, целится в 60 FPS и при необходимости переходит на 30 FPS. В скрытой вкладке рендер приостанавливается. Предусмотрены уменьшенное движение и статичный фон при недоступном WebGL.
+Aurora открывается на главной странице. Наведение или фокус с клавиатуры меняет цвет и форму общей волны и показывает описание раздела. Клик, тап или Enter сразу открывает соответствующий сайт. Рендерер рисует один WebGL Canvas с процедурным зерном, адаптирует разрешение под нагрузку, целится в 60 FPS и при необходимости переходит на 30 FPS. В скрытой вкладке рендер приостанавливается. Предусмотрены уменьшенное движение и статичный фон при недоступном WebGL.
 
 Для Open Graph и X используются статичные карточки 1200×630 на основе шейдера Aurora. Метатеги выбирают [русскую](public/assets/aurora-og-ru.jpg) или [английскую](public/assets/aurora-og-en.jpg) карточку по локали страницы.
 
 | Путь | Назначение |
 |---|---|
 | [`src/app/[locale]`](src/app/%5Blocale%5D) | Маршруты, локализованные метатеги и аналитика |
-| [`src/page-layer`](src/page-layer) | Главная страница и интерфейс предпросмотра Aurora |
-| [`src/widgets/portal-canvas`](src/widgets/portal-canvas) | WebGL-рендерер главной страницы |
+| [`src/page-layer/aurora-page`](src/page-layer/aurora-page) | Интерфейс Aurora для главной страницы и dev-предпросмотра |
 | [`src/widgets/aurora-canvas`](src/widgets/aurora-canvas) | Рендерер, GLSL-шейдер и пресеты Aurora |
 | [`src/shared/i18n`](src/shared/i18n) | Настройка RU / EN и переводы |
 | [`docs/design/REDESIGN.md`](docs/design/REDESIGN.md) | Спецификация редизайна |

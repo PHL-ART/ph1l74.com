@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { AuroraPreview } from '@/page-layer/aurora-preview';
+import { AuroraPage } from '@/page-layer/aurora-page';
 
 export const metadata: Metadata = {
   title: 'Aurora Engine',
@@ -15,5 +15,5 @@ export default async function AuroraPreviewPage({
   if (process.env.NODE_ENV !== 'development') notFound();
 
   const { locale } = await params;
-  return <AuroraPreview locale={locale} />;
+  return <AuroraPage locale={locale} />;
 }
