@@ -35,20 +35,31 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'meta' });
+  const url = locale === routing.defaultLocale ? 'https://ph1l74.com' : `https://ph1l74.com/${locale}`;
+  const image = {
+    url: `/assets/aurora-og-${locale === 'ru' ? 'ru' : 'en'}.jpg`,
+    width: 1200,
+    height: 630,
+    alt: 'ph1l74.com · ART / DEV / PHOTO / MUSIC',
+  };
   return {
     title: t('title'),
     description: t('description'),
     openGraph: {
       type: 'website' as const,
-      url: 'https://ph1l74.com',
+      url,
+      title: t('title'),
+      description: t('description'),
+      locale: locale === 'ru' ? 'ru_RU' : 'en_US',
+      images: [image],
     },
-    twitter: { card: 'summary_large_image' as const },
+    twitter: { card: 'summary_large_image' as const, images: [image] },
     icons: {
       icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
       shortcut: '/favicon.svg',
     },
     alternates: {
-      canonical: 'https://ph1l74.com',
+      canonical: url,
       languages: {
         ru: 'https://ph1l74.com',
         en: 'https://ph1l74.com/en',

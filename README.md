@@ -63,7 +63,6 @@ src/
     [locale]/
       layout.tsx                # html/body, шрифты, метатеги, аналитика
       page.tsx                  # Оболочка → PortalPage
-      opengraph-image.tsx       # OG-изображение 1200×630
     api/health/route.ts         # Health probe для Traefik/Docker
 
   page-layer/
@@ -125,6 +124,14 @@ docker-compose настроен на автоматическую работу �
 ### Переменные при Docker-сборке
 
 `.env` автоматически считывается docker-compose. Переменные `NEXT_PUBLIC_*` передаются в `Dockerfile` как build args и доступны во время `next build`.
+
+### Автодеплой из GitHub Actions
+
+Мердж PR в `master` запускает [деплой](.github/workflows/deploy.yml). GitHub Actions собирает образ и публикует его в GHCR с тегами `latest` и SHA коммита. На VPS workflow обновляет конфигурацию Compose из `/home/projects/ph1l74.com`, скачивает образ по SHA и ждёт успешного healthcheck сервиса `ph1l74-com`.
+
+В настройках репозитория задайте Actions secrets `VPS_HOST`, `VPS_USER` и `SSH_PASSWORD`. Также поддерживаются прежние имена `SSH_HOST` и `SSH_USER`. Для нестандартного порта задайте `SSH_PORT`.
+
+Для аналитики при сборке в CI задайте `NEXT_PUBLIC_GA_ID` и `NEXT_PUBLIC_YM_ID` в Actions secrets. VPS использует существующие `.env` и сеть `ph1l74-network`. Для закрытого пакета GHCR Docker на VPS должен быть авторизован для скачивания образа.
 
 ## Безопасность (три слоя)
 
