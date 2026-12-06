@@ -1,156 +1,86 @@
 # ph1l74.com
 
-Визуальный роутер — одностраничный лендинг на весь экран, который направляет пользователя на одно из трёх поддоменов.
+Персональный сайт Филата Астахова и точка входа в его проекты. Главная страница работает на русском (`/`) и английском (`/en`). В репозитории есть отдельный предпросмотр редизайна Aurora.
 
-## Разделы
+| Раздел | Сайт | Где доступен |
+|---|---|---|
+| ART | [art.ph1l74.com](https://art.ph1l74.com) | Главная и Aurora |
+| DEV | [dev.ph1l74.com](https://dev.ph1l74.com) | Главная и Aurora |
+| PHOTO | [photo.ph1l74.com](https://photo.ph1l74.com) | Aurora |
+| MUSIC | [filatique.ru](https://filatique.ru) | Главная и Aurora |
 
-| Раздел | Поддомен | Акцентный цвет |
-|--------|----------|----------------|
-| **ART** | art.ph1l74.com | `#e8454c` (красный) |
-| **DEV** | dev.ph1l74.com | `#4ea2f2` (синий) |
-| **MUSIC** | music.ph1l74.com | `#d94ec6` (фиолетовый) |
+## Локальный запуск
 
-На десктопе все секции стартуют в grayscale и переходят в цвет при hover. В центре — стеклянная таблетка (`GlassEllipse`) с меткой «ph1l74.com».
+Проект использует Node.js 22, Next.js 15 (App Router и standalone-сборка), React 19, TypeScript, Tailwind CSS 4, Three.js, Motion и next-intl.
 
-## Технологический стек
-
-- **Next.js 15** (App Router, standalone output)
-- **React 19**
-- **TypeScript**
-- **Tailwind CSS v4**
-- **Three.js** — WebGL шейдер (GLSL, адаптивный DPR, 30 fps cap)
-- **next-intl** — i18n (RU по умолчанию, EN по `/en`)
-- **motion** — анимации
-- **next/font/google** — Space Grotesk, Montserrat (self-hosted)
-
-## Команды
+Зависимости и запуск из корня репозитория
 
 ```bash
-npm run dev           # Dev-сервер на localhost:3000
-npm run build         # Production-сборка
-npm run lint          # ESLint
-
-# Docker
-npm run docker:local      # Собрать и запустить локально
-npm run docker:local:down # Остановить локальный Docker
-npm run docker:prod       # Запустить production (detached)
-npm run docker:logs       # Логи контейнера
+npm ci
+npm run dev -- --hostname localhost
 ```
 
-## Переменные окружения
+| Адрес | Страница |
+|---|---|
+| [localhost:3000](http://localhost:3000/) | Главная, RU по умолчанию |
+| [localhost:3000/en](http://localhost:3000/en) | Английская главная |
+| [localhost:3000/en/aurora-preview](http://localhost:3000/en/aurora-preview) | Aurora, переключение EN / RU в шапке |
+| [localhost:3000/api/health](http://localhost:3000/api/health) | Проверка состояния приложения |
 
-Скопируйте шаблон и заполните значения:
+`npm run build` создаёт production-сборку. `npm run lint` запускает ESLint. Для локальной проверки сайта в Docker используйте `npm run docker:local` и `npm run docker:local:down` для остановки.
 
-```bash
-cp .env.example .env
-```
+### Аналитика и .env
 
-| Переменная | Описание | Формат |
-|------------|----------|--------|
-| `NEXT_PUBLIC_GA_ID` | Google Analytics 4 | `G-XXXXXXXXXX` |
-| `NEXT_PUBLIC_YM_ID` | Яндекс Метрика | 8-значный номер счётчика |
+Для локальной разработки с аналитикой скопируйте [`.env.example`](.env.example) в `.env` и заполните нужные ID.
 
-> **Важно:** переменные `NEXT_PUBLIC_*` вшиваются в клиентский бандл во время `next build`. При сборке через Docker они передаются как build args — docker-compose читает их автоматически из `.env`.
+| Переменная | Значение |
+|---|---|
+| `NEXT_PUBLIC_GA_ID` | Measurement ID Google Analytics 4, например `G-XXXXXXXXXX` |
+| `NEXT_PUBLIC_YM_ID` | Номер счётчика Яндекс Метрики |
 
-## Архитектура (FSD-lite)
+Обе переменные опциональны и встраиваются в приложение при сборке. Для production-образа из GHCR их задают в **Repository secrets** до запуска GitHub Actions.
 
-```
-src/
-  app/
-    layout.tsx                  # Корневой pass-through
-    globals.css                 # Сброс стилей + ::selection
-    not-found.tsx               # 404
-    [locale]/
-      layout.tsx                # html/body, шрифты, метатеги, аналитика
-      page.tsx                  # Оболочка → PortalPage
-    api/health/route.ts         # Health probe для Traefik/Docker
+## Aurora и Open Graph
 
-  page-layer/
-    portal-page.tsx             # 'use client' — состояние hover/active
+Aurora доступна в режиме разработки. Наведение или фокус с клавиатуры меняет цвет и форму общей волны и показывает описание раздела. Клик, тап или Enter сразу открывает соответствующий сайт. Рендерер рисует один WebGL Canvas с процедурным зерном, адаптирует разрешение под нагрузку, целится в 60 FPS и при необходимости переходит на 30 FPS. В скрытой вкладке рендер приостанавливается. Предусмотрены уменьшенное движение и статичный фон при недоступном WebGL.
 
-  widgets/
-    portal-canvas/              # Three.js WebGL (ssr: false)
-      index.tsx                 # forwardRef canvas + виньетка
-      use-portal-shader.ts      # init, RAF loop, GLSL шейдеры
-    desktop-zones/              # 3-колоночный layout (≥860px)
-    mobile-stack/               # Стек снизу (<860px)
-    portal-header/              # Шапка + переключатель RU/EN
-    portal-footer/              # Подвал с динамической меткой
+Для Open Graph и X используются статичные карточки 1200×630 на основе шейдера Aurora. Метатеги выбирают [русскую](public/assets/aurora-og-ru.jpg) или [английскую](public/assets/aurora-og-en.jpg) карточку по локали страницы.
 
-  shared/
-    config/
-      portal.config.ts          # Секции (id/url/accent), имя, handle
-    i18n/
-      routing.ts                # next-intl локали и навигация
-      request.ts                # getRequestConfig для серверных компонентов
-      messages/ru.json          # Русский
-      messages/en.json          # Английский
-    lib/
-      utils.ts                  # cn()
-      hex-to-vec3.ts            # hex → [r,g,b] float
-```
+| Путь | Назначение |
+|---|---|
+| [`src/app/[locale]`](src/app/%5Blocale%5D) | Маршруты, локализованные метатеги и аналитика |
+| [`src/page-layer`](src/page-layer) | Главная страница и интерфейс предпросмотра Aurora |
+| [`src/widgets/portal-canvas`](src/widgets/portal-canvas) | WebGL-рендерер главной страницы |
+| [`src/widgets/aurora-canvas`](src/widgets/aurora-canvas) | Рендерер, GLSL-шейдер и пресеты Aurora |
+| [`src/shared/i18n`](src/shared/i18n) | Настройка RU / EN и переводы |
+| [`docs/design/REDESIGN.md`](docs/design/REDESIGN.md) | Спецификация редизайна |
 
-## Деплой (Docker + Traefik)
+## Автодеплой
 
-### Локально
+Мердж PR в `master` запускает [**Build & Deploy**](.github/workflows/deploy.yml). GitHub Actions собирает образ и публикует его в `ghcr.io/ph1l74/ph1l74.com` с тегами `latest` и SHA коммита. Затем workflow подключается к VPS по SSH, обновляет Compose-конфигурацию, скачивает образ по SHA и запускает сервис `ph1l74-com`. Задача завершается после успешного healthcheck. Прогресс виден во вкладке **Actions → Build & Deploy**.
 
-```bash
-npm run docker:local
-# http://localhost:3000
-```
+### Настройки GitHub
 
-### Production
+Добавьте значения в **Settings → Secrets and variables → Actions → Secrets → New repository secret**.
 
-Убедитесь, что внешняя сеть создана:
+| Repository secret | Когда нужен |
+|---|---|
+| `VPS_HOST` | Адрес VPS. Поддерживается прежнее имя `SSH_HOST` |
+| `VPS_USER` | SSH-пользователь. Поддерживается прежнее имя `SSH_USER` |
+| `SSH_PASSWORD` | Пароль SSH-пользователя |
+| `SSH_PORT` | Если SSH использует порт, отличный от 22 |
+| `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_YM_ID` | Если нужна соответствующая аналитика |
 
-```bash
-docker network create ph1l74-network
-```
+GitHub выдаёт `GITHUB_TOKEN` автоматически. `PH1L74_IMAGE` и `DEPLOY_SHA` выставляет workflow. Список **Repository variables** можно оставить пустым.
 
-Запустите:
+### Требования к VPS
 
-```bash
-npm run docker:prod
-npm run docker:logs
-```
+- Рабочая копия репозитория в `/home/projects/ph1l74.com` с доступом к `origin/master`.
+- Docker и Docker Compose с поддержкой `--wait`. SSH-пользователь должен иметь доступ к Docker.
+- Traefik и внешняя сеть `ph1l74-network`. Конфигурация Compose задаёт HTTPS через Let's Encrypt и перенаправление с `www` на основной домен.
+- Доступ на скачивание образа для закрытого пакета GHCR. В таком случае выполните `docker login ghcr.io` под SSH-пользователем с токеном, у которого есть право `read:packages`.
 
-docker-compose настроен на автоматическую работу с Traefik:
-- SSL через Let's Encrypt
-- Редирект HTTP → HTTPS
-- Редирект www → non-www
-- Security headers
-- Rate limiting (100 req/мин)
-
-### Переменные при Docker-сборке
-
-`.env` автоматически считывается docker-compose. Переменные `NEXT_PUBLIC_*` передаются в `Dockerfile` как build args и доступны во время `next build`.
-
-### Автодеплой из GitHub Actions
-
-Мердж PR в `master` запускает [деплой](.github/workflows/deploy.yml). GitHub Actions собирает образ и публикует его в GHCR с тегами `latest` и SHA коммита. На VPS workflow обновляет конфигурацию Compose из `/home/projects/ph1l74.com`, скачивает образ по SHA и ждёт успешного healthcheck сервиса `ph1l74-com`.
-
-В настройках репозитория задайте Actions secrets `VPS_HOST`, `VPS_USER` и `SSH_PASSWORD`. Также поддерживаются прежние имена `SSH_HOST` и `SSH_USER`. Для нестандартного порта задайте `SSH_PORT`.
-
-Для аналитики при сборке в CI задайте `NEXT_PUBLIC_GA_ID` и `NEXT_PUBLIC_YM_ID` в Actions secrets. VPS использует существующие `.env` и сеть `ph1l74-network`. Для закрытого пакета GHCR Docker на VPS должен быть авторизован для скачивания образа.
-
-## Безопасность (три слоя)
-
-1. **Traefik** — сетевой edge (rate limit, HTTPS, headers)
-2. **next.config.ts** — статические HTTP-заголовки
-3. **middleware.ts** — динамические проверки: rate limit, IP-блокировка, бот-UA, подозрительные паттерны
-
-## i18n
-
-Роутинг: `localePrefix: 'as-needed'`
-- `ph1l74.com` → RU
-- `ph1l74.com/en` → EN
-
-Имена секций (ART / DEV / MUSIC) не переводятся. Переводятся: alias, description, enter-label, meta.
-
-## Добавить новую секцию
-
-1. Добавить запись в `src/shared/config/portal.config.ts` → `sections[]` (поля: `id`, `url`, `accent`)
-2. Добавить ключи `sections.<id>` в `ru.json` и `en.json`
+Для просмотра логов на VPS из каталога проекта используйте `docker compose logs -f ph1l74-com`.
 
 ## Лицензия
 
