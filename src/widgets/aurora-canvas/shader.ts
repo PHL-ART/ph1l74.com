@@ -63,8 +63,9 @@ export const FRAGMENT_SHADER = /* glsl */ `
     float animatedGrain = hash(grainCell + grainFrame * vec2(17.0, 29.0)) - 0.5;
     float fineGrain = hash(floor(uv * uViewport)) - 0.5;
     float luminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
-    color += animatedGrain * mix(0.090, 0.205, smoothstep(0.06, 0.55, luminance))
+    float grain = animatedGrain * mix(0.090, 0.205, smoothstep(0.06, 0.55, luminance))
       + fineGrain * 0.040;
+    color += grain * 0.55;
     gl_FragColor = vec4(color, 1.0);
   }
 `;
