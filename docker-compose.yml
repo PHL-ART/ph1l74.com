@@ -1,5 +1,6 @@
 services:
   ph1l74-com:
+    image: ${PH1L74_IMAGE:-ghcr.io/ph1l74/ph1l74.com:latest}
     build:
       context: .
       dockerfile: Dockerfile
