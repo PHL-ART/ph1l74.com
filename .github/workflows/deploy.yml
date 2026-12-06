@@ -57,29 +57,44 @@ jobs:
     name: Deploy to VPS
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare Compose for the current release
+        id: compose
+        shell: bash
+        run: |
+          master_sha=$(git ls-remote --exit-code origin refs/heads/master | cut -f 1)
+          if [ "$master_sha" != "$GITHUB_SHA" ]; then
+            echo "Skipping deployment because master has moved past $GITHUB_SHA."
+            exit 0
+          fi
+          payload=$(base64 -w 0 docker-compose.yml)
+          printf 'payload=%s\n' "$payload" >> "$GITHUB_OUTPUT"
+
       - name: Deploy via SSH
+        if: steps.compose.outputs.payload != ''
         uses: appleboy/ssh-action@v1.2.0
         env:
           PH1L74_IMAGE: ${{ needs.build.outputs.image }}:${{ github.sha }}
-          DEPLOY_SHA: ${{ github.sha }}
+          COMPOSE_PAYLOAD: ${{ steps.compose.outputs.payload }}
         with:
           host: ${{ secrets.VPS_HOST || secrets.SSH_HOST }}
           username: ${{ secrets.VPS_USER || secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
           port: ${{ secrets.SSH_PORT || 22 }}
           command_timeout: 30m
-          envs: PH1L74_IMAGE,DEPLOY_SHA
+          envs: PH1L74_IMAGE,COMPOSE_PAYLOAD
           script: |
-            set -e
+            set -eu
             cd /home/projects/ph1l74.com
-            git switch master
-            git pull --ff-only origin master
-            if [ "$(git rev-parse HEAD)" != "$DEPLOY_SHA" ]; then
-              echo "Skipping deployment because master has moved past $DEPLOY_SHA."
-              exit 0
-            fi
-            docker compose pull ph1l74-com
-            docker compose up -d --no-deps --no-build --wait --wait-timeout 180 ph1l74-com
+            : "${PH1L74_IMAGE:?Missing release image}" "${COMPOSE_PAYLOAD:?Missing Compose configuration}"
+            compose_file="$(mktemp)"
+            trap 'rm -f -- "$compose_file"' EXIT
+            printf '%s' "$COMPOSE_PAYLOAD" | base64 --decode > "$compose_file"
+            docker compose --project-directory "$PWD" -f "$compose_file" pull ph1l74-com
+            docker compose --project-directory "$PWD" -f "$compose_file" up -d --no-deps --no-build --wait --wait-timeout 180 ph1l74-com
             docker image prune -f

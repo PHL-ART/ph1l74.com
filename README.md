@@ -57,7 +57,7 @@ Aurora доступна в режиме разработки. Наведение
 
 ## Автодеплой
 
-Мердж PR в `master` запускает [**Build & Deploy**](.github/workflows/deploy.yml). GitHub Actions собирает образ и публикует его в `ghcr.io/ph1l74/ph1l74.com` с тегами `latest` и SHA коммита. Затем workflow подключается к VPS по SSH, обновляет Compose-конфигурацию, скачивает образ по SHA и запускает сервис `ph1l74-com`. Задача завершается после успешного healthcheck. Прогресс виден во вкладке **Actions → Build & Deploy**.
+Мердж PR в `master` запускает [**Build & Deploy**](.github/workflows/deploy.yml). GitHub Actions собирает образ и публикует его в `ghcr.io/ph1l74/ph1l74.com` с тегами `latest` и SHA коммита. Затем workflow передаёт на VPS по SSH временный Compose-файл из того же коммита, скачивает образ по SHA и запускает сервис `ph1l74-com`. Задача завершается после успешного healthcheck. Прогресс виден во вкладке **Actions → Build & Deploy**.
 
 ### Настройки GitHub
 
@@ -71,11 +71,11 @@ Aurora доступна в режиме разработки. Наведение
 | `SSH_PORT` | Если SSH использует порт, отличный от 22 |
 | `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_YM_ID` | Если нужна соответствующая аналитика |
 
-GitHub выдаёт `GITHUB_TOKEN` автоматически. `PH1L74_IMAGE` и `DEPLOY_SHA` выставляет workflow. Список **Repository variables** можно оставить пустым.
+GitHub выдаёт `GITHUB_TOKEN` автоматически. Адрес образа и Compose-файл передаёт workflow. Список **Repository variables** можно оставить пустым.
 
 ### Требования к VPS
 
-- Рабочая копия репозитория в `/home/projects/ph1l74.com` с доступом к `origin/master`.
+- Каталог проекта `/home/projects/ph1l74.com`. Compose использует `.env` из этого каталога, если файл есть.
 - Docker и Docker Compose с поддержкой `--wait`. SSH-пользователь должен иметь доступ к Docker.
 - Traefik и внешняя сеть `ph1l74-network`. Конфигурация Compose задаёт HTTPS через Let's Encrypt и перенаправление с `www` на основной домен.
 - Доступ на скачивание образа для закрытого пакета GHCR. В таком случае выполните `docker login ghcr.io` под SSH-пользователем с токеном, у которого есть право `read:packages`.
